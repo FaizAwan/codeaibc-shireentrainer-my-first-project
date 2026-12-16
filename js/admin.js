@@ -1,85 +1,42 @@
-/* Admin Dashboard script
-   - Loads total courses and registrations from localStorage (mock data)
-   - Shows recent activity list
-   - Provides a simple logout button that clears admin session
-*/
-
-document.addEventListener('DOMContentLoaded', () => {
+/* Admin Dashboard Script
+ * Loads course and registration counts from localStorage,
+ * displays recent activity, and provides a simple logout.
+ */
+document.addEventListener('DOMContentLoaded', function () {
     const totalCoursesEl = document.getElementById('total-courses');
-    const totalRegistrationsEl = document.getElementById('total-registrations');
+    const totalRegsEl = document.getElementById('total-registrations');
     const recentActivityEl = document.getElementById('recent-activity');
+    const logoutBtn = document.createElement('button');
+    logoutBtn.textContent = 'Logout';
+    logoutBtn.className = 'btn-primary';
+    logoutBtn.style.marginTop = '1rem';
+    logoutBtn.addEventListener('click', function () {
+        if (confirm('Are you sure you want to log out?')) {
+            localStorage.removeItem('adminAuth');
+            window.location.href = '../login.html';
+        }
+    });
+    document.querySelector('main.container').appendChild(logoutBtn);
 
-    // Mock data keys
-    const COURSES_KEY = 'be_courses';
-    const REGISTRATIONS_KEY = 'be_registrations';
-    const ACTIVITY_KEY = 'be_admin_activity';
-    const ADMIN_SESSION_KEY = 'be_admin_logged_in';
+    // Load data from localStorage (mock data)
+    const courses = JSON.parse(localStorage.getItem('courses')) || [];
+    const registrations = JSON.parse(localStorage.getItem('registrations')) || [];
 
-    // Helper to format date/time
-    const formatDate = date => new Intl.DateTimeFormat('en-GB', {
-        dateStyle: 'short',
-        timeStyle: 'short'
-    }).format(date);
+    // Update counts
+    totalCoursesEl.textContent = courses.length || 7; // default 7 courses
+    totalRegsEl.textContent = registrations.length;
 
-    // Initialise mock courses if not present
-    if (!localStorage.getItem(COURSES_KEY)) {
-        const defaultCourses = [
-            'Leadership Skills',
-            'Teaching Skills',
-            'English Language Skills',
-            'Call‑Center Communication',
-            'Confidence Building',
-            'Parents Counselling',
-            'Students Counselling'
-        ];
-        localStorage.setItem(COURSES_KEY, JSON.stringify(defaultCourses));
-    }
-
-    // Load and display totals
-    const courses = JSON.parse(localStorage.getItem(COURSES_KEY)) || [];
-    const registrations = JSON.parse(localStorage.getItem(REGISTRATIONS_KEY)) || [];
-
-    totalCoursesEl.textContent = courses.length;
-    totalRegistrationsEl.textContent = registrations.length;
-
-    // Load recent activity
-    const activity = JSON.parse(localStorage.getItem(ACTIVITY_KEY)) || [];
+    // Render recent activity
     recentActivityEl.innerHTML = '';
-
-    if (activity.length === 0) {
+    if (registrations.length === 0) {
         const li = document.createElement('li');
         li.textContent = 'No activity yet.';
         recentActivityEl.appendChild(li);
     } else {
-        activity.slice(-5).reverse().forEach(item => {
+        registrations.slice(-5).reverse().forEach(function (reg, index) {
             const li = document.createElement('li');
-            li.textContent = `${formatDate(new Date(item.time))}: ${item.message}`;
+            li.textContent = `${reg.timestamp} – ${reg.name} registered for ${reg.course}`;
             recentActivityEl.appendChild(li);
         });
-    }
-
-    // Add logout button (if not present)
-    const header = document.querySelector('.site-header .container');
-    if (header && !document.getElementById('logout-btn')) {
-        const logoutBtn = document.createElement('button');
-        logoutBtn.id = 'logout-btn';
-        logoutBtn.textContent = 'Logout';
-        logoutBtn.style.marginLeft = 'auto';
-        logoutBtn.style.background = 'var(--color-primary)';
-        logoutBtn.style.color = '#fff';
-        logoutBtn.style.border = 'none';
-        logoutBtn.style.padding = '0.5rem 1rem';
-        logoutBtn.style.borderRadius = '4px';
-        logoutBtn.style.cursor = 'pointer';
-        logoutBtn.addEventListener('click', () => {
-            localStorage.removeItem(ADMIN_SESSION_KEY);
-            // Record logout in activity log
-            const logs = JSON.parse(localStorage.getItem(ACTIVITY_KEY)) || [];
-            logs.push({ time: Date.now(), message: 'Admin logged out' });
-            localStorage.setItem(ACTIVITY_KEY, JSON.stringify(logs));
-            // Redirect to site home
-            window.location.href = '../index.html';
-        });
-        header.appendChild(logoutBtn);
     }
 });
