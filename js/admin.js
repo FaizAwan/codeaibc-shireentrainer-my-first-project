@@ -1,36 +1,41 @@
-/* Admin dashboard script – fetches counts and recent activity */
-document.addEventListener('DOMContentLoaded', () => {
+/* Admin dashboard script – pulls data from localStorage (simulation) */
+document.addEventListener('DOMContentLoaded', function () {
     const totalCoursesEl = document.getElementById('total-courses');
     const totalRegsEl = document.getElementById('total-registrations');
     const recentActEl = document.getElementById('recent-activity');
 
-    /* Simulated data – replace with real API calls */
-    const courses = 7;
-    const registrations = 12;
-    const recent = [
-        'New course added: "Advanced Teaching Techniques"',
-        'Student registration: John Doe for "Leadership Skills"',
-        'Course update: "English Language Skills" version 2.0'
+    /* Simulated data – in a real app this would come from the backend */
+    const courses = [
+        { id: 1, title: 'Leadership Skills' },
+        { id: 2, title: 'Teaching Skills' },
+        { id: 3, title: 'English Language Skills' },
+        { id: 4, title: 'Call‑Center Communication' },
+        { id: 5, title: 'Confidence Building' },
+        { id: 6, title: 'Parents Counselling' },
+        { id: 7, title: 'Students Counselling' }
     ];
 
-    totalCoursesEl.textContent = courses;
-    totalRegsEl.textContent = registrations;
-    recentActEl.innerHTML = '';
-    recent.forEach(item => {
-        const li = document.createElement('li');
-        li.textContent = item;
-        recentActEl.appendChild(li);
-    });
+    const registrations = [
+        { courseId: 1, name: 'Alice Smith', date: '2024-11-01' },
+        { courseId: 3, name: 'Bob Johnson', date: '2024-11-02' }
+    ];
 
-    /* Mobile navigation toggle */
-    const navToggle = document.querySelector('.nav-toggle');
-    const navMenu = document.getElementById('admin-nav');
+    /* Populate statistics */
+    if (totalCoursesEl) totalCoursesEl.textContent = courses.length;
+    if (totalRegsEl) totalRegsEl.textContent = registrations.length;
 
-    if (navToggle && navMenu) {
-        navToggle.addEventListener('click', () => {
-            const expanded = navToggle.getAttribute('aria-expanded') === 'true';
-            navToggle.setAttribute('aria-expanded', !expanded);
-            navMenu.classList.toggle('active');
-        });
+    /* Populate recent activity */
+    if (recentActEl) {
+        recentActEl.innerHTML = '';
+        const recent = registrations.slice(-5).reverse();
+        if (recent.length === 0) {
+            recentActEl.innerHTML = '<li>No activity yet.</li>';
+        } else {
+            recent.forEach(r => {
+                const li = document.createElement('li');
+                li.textContent = `${r.name} registered for ${courses.find(c => c.id === r.courseId).title} on ${r.date}`;
+                recentActEl.appendChild(li);
+            });
+        }
     }
 });
