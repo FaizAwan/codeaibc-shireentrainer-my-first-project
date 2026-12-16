@@ -1,74 +1,68 @@
-/* Admin dashboard script */
-document.addEventListener('DOMContentLoaded', function () {
-    // Navigation toggle for admin panel
-    const navToggle = document.querySelector('.nav-toggle');
-    const adminNav = document.getElementById('admin-nav');
+/*
+ * admin.js – Simple client‑side admin dashboard simulation.
+ * Uses localStorage to persist data between reloads.
+ * No backend – all data is simulated for demo purposes.
+ */
 
-    if (navToggle && adminNav) {
-        navToggle.addEventListener('click', function () {
-            const expanded = this.getAttribute('aria-expanded') === 'true';
-            this.setAttribute('aria-expanded', !expanded);
-            adminNav.classList.toggle('active');
-        });
+(function () {
+    'use strict';
+
+    // Utility to get stored courses or default list
+    function getCourses() {
+        const stored = localStorage.getItem('courses');
+        return stored ? JSON.parse(stored) : [
+            { id: 1, title: 'Leadership Skills', file: 'courses/leadership-skills.html' },
+            { id: 2, title: 'Teaching Skills', file: 'courses/teaching-skills.html' },
+            { id: 3, title: 'English Language Skills', file: 'courses/english-language-skills.html' },
+            { id: 4, title: 'Call‑Center Communication', file: 'courses/call-center-communication.html' },
+            { id: 5, title: 'Confidence Building', file: 'courses/confidence-building.html' },
+            { id: 6, title: 'Parents Counselling', file: 'courses/parents-counselling.html' },
+            { id: 7, title: 'Students Counselling', file: 'courses/students-counselling.html' }
+        ];
     }
 
-    // Simulated data storage using localStorage
-    const storageKey = 'blueEyesRegistrations';
-    const courses = [
-        { id: 1, title: 'Leadership Skills' },
-        { id: 2, title: 'Teaching Skills' },
-        { id: 3, title: 'English Language Skills' },
-        { id: 4, title: 'Call‑Center Communication' },
-        { id: 5, title: 'Confidence Building' },
-        { id: 6, title: 'Parents Counselling' },
-        { id: 7, title: 'Students Counselling' }
-    ];
-
-    // Initialize registration data if not present
-    if (!localStorage.getItem(storageKey)) {
-        localStorage.setItem(storageKey, JSON.stringify([]));
+    // Save courses back to storage
+    function setCourses(courses) {
+        localStorage.setItem('courses', JSON.stringify(courses));
     }
 
-    // Update dashboard stats
-    function updateStats() {
-        const registrations = JSON.parse(localStorage.getItem(storageKey));
-        const totalCoursesEl = document.getElementById('total-courses');
-        const totalRegistrationsEl = document.getElementById('total-registrations');
-        const recentActivityEl = document.getElementById('recent-activity');
+    // Populate dashboard counts
+    function updateDashboard() {
+        const courses = getCourses();
+        const regCount = parseInt(localStorage.getItem('registrationsCount') || '0', 10);
+        const activity = JSON.parse(localStorage.getItem('recentActivity') || '[]');
 
-        if (totalCoursesEl) totalCoursesEl.textContent = courses.length;
-        if (totalRegistrationsEl) totalRegistrationsEl.textContent = registrations.length;
-
-        // Show recent 5 registrations
-        if (recentActivityEl) {
-            recentActivityEl.innerHTML = '';
-            if (registrations.length === 0) {
-                const li = document.createElement('li');
-                li.textContent = 'No activity yet.';
-                recentActivityEl.appendChild(li);
-            } else {
-                const recent = registrations.slice(-5).reverse();
-                recent.forEach(reg => {
-                    const li = document.createElement('li');
-                    li.textContent = `${reg.name} registered for ${reg.courseTitle} on ${new Date(reg.date).toLocaleDateString()}`;
-                    recentActivityEl.appendChild(li);
-                });
-            }
-        }
+        document.getElementById('total-courses').textContent = courses.length;
+        document.getElementById('total-registrations').textContent = regCount;
+        const activityList = document.getElementById('recent-activity');
+        activityList.innerHTML = activity.length
+            ? activity.map(item => `<li>${item}</li>`).join('')
+            : '<li>No activity yet.</li>';
     }
 
-    // Call once on load
-    updateStats();
+    // Simulate a registration event
+    function simulateRegistration() {
+        const regCount = parseInt(localStorage.getItem('registrationsCount') || '0', 10) + 1;
+        localStorage.setItem('registrationsCount', regCount);
+        const activity = JSON.parse(localStorage.getItem('recentActivity') || '[]');
+        activity.unshift(`New registration (${regCount}) at ${new Date().toLocaleTimeString()}`);
+        // keep only last 5 activities
+        if (activity.length > 5) activity.pop();
+        localStorage.setItem('recentActivity', JSON.stringify(activity));
+        updateDashboard();
+    }
 
-    // Expose helper for other admin pages (e.g., registrations.html)
-    window.BlueEyesAdmin = {
-        getCourses: () => courses,
-        getRegistrations: () => JSON.parse(localStorage.getItem(storageKey)),
-        addRegistration: (registration) => {
-            const regs = JSON.parse(localStorage.getItem(storageKey));
-            regs.push(registration);
-            localStorage.setItem(storageKey, JSON.stringify(regs));
-            updateStats();
-        }
-    };
-});
+    // Attach a test button for demo
+    document.addEventListener('DOMContentLoaded', function () {
+        const testBtn = document.createElement('button');
+        testBtn.textContent = 'Simulate Registration';
+        testBtn.className = 'btn-secondary';
+        testBtn.style.marginTop = '1rem';
+        testBtn.addEventListener('click', simulateRegistration);
+        const container = document.querySelector('.container > h1');
+        container.parentNode.insertBefore(testBtn, container.nextSibling);
+
+        // Initial update
+        updateDashboard();
+    });
+})();
