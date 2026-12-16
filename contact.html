@@ -11,7 +11,14 @@
     <header class="site-header">
         <div class="container">
             <a href="index.html" class="logo">Blue Eyes</a>
-            <nav class="primary-nav" aria-label="Primary Navigation">
+            <button class="nav-toggle" aria-label="Menu" aria-controls="primary-nav" aria-expanded="false">
+                <svg viewBox="0 0 100 80" width="30" height="30" aria-hidden="true">
+                    <rect width="100" height="15"></rect>
+                    <rect y="30" width="100" height="15"></rect>
+                    <rect y="60" width="100" height="15"></rect>
+                </svg>
+            </button>
+            <nav id="primary-nav" class="primary-nav" aria-label="Primary Navigation">
                 <ul>
                     <li><a href="index.html">Home</a></li>
                     <li><a href="contact.html">Contact</a></li>
