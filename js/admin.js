@@ -1,70 +1,74 @@
-/* Admin dashboard script – simulated data using localStorage */
+/* Admin dashboard script */
+document.addEventListener('DOMContentLoaded', function () {
+    // Navigation toggle for admin panel
+    const navToggle = document.querySelector('.nav-toggle');
+    const adminNav = document.getElementById('admin-nav');
 
-// Helper to get stored data or default
-function getData(key, defaultVal = []) {
-    const raw = localStorage.getItem(key);
-    return raw ? JSON.parse(raw) : defaultVal;
-}
+    if (navToggle && adminNav) {
+        navToggle.addEventListener('click', function () {
+            const expanded = this.getAttribute('aria-expanded') === 'true';
+            this.setAttribute('aria-expanded', !expanded);
+            adminNav.classList.toggle('active');
+        });
+    }
 
-// Helper to set data
-function setData(key, val) {
-    localStorage.setItem(key, JSON.stringify(val));
-}
+    // Simulated data storage using localStorage
+    const storageKey = 'blueEyesRegistrations';
+    const courses = [
+        { id: 1, title: 'Leadership Skills' },
+        { id: 2, title: 'Teaching Skills' },
+        { id: 3, title: 'English Language Skills' },
+        { id: 4, title: 'Call‑Center Communication' },
+        { id: 5, title: 'Confidence Building' },
+        { id: 6, title: 'Parents Counselling' },
+        { id: 7, title: 'Students Counselling' }
+    ];
 
-// Count courses (static list for demo)
-const courses = [
-    { id: 1, title: 'Leadership Skills' },
-    { id: 2, title: 'Teaching Skills' },
-    { id: 3, title: 'English Language Skills' },
-    { id: 4, title: 'Call‑Center Communication' },
-    { id: 5, title: 'Confidence Building' },
-    { id: 6, title: 'Parents Counselling' },
-    { id: 7, title: 'Students Counselling' }
-];
+    // Initialize registration data if not present
+    if (!localStorage.getItem(storageKey)) {
+        localStorage.setItem(storageKey, JSON.stringify([]));
+    }
 
-// Load registrations from localStorage (empty on first load)
-const registrations = getData('registrations', []);
+    // Update dashboard stats
+    function updateStats() {
+        const registrations = JSON.parse(localStorage.getItem(storageKey));
+        const totalCoursesEl = document.getElementById('total-courses');
+        const totalRegistrationsEl = document.getElementById('total-registrations');
+        const recentActivityEl = document.getElementById('recent-activity');
 
-// Render total counts
-document.addEventListener('DOMContentLoaded', () => {
-    const totalCoursesEl = document.getElementById('total-courses');
-    const totalRegsEl = document.getElementById('total-registrations');
-    const activityEl = document.getElementById('recent-activity');
+        if (totalCoursesEl) totalCoursesEl.textContent = courses.length;
+        if (totalRegistrationsEl) totalRegistrationsEl.textContent = registrations.length;
 
-    if (totalCoursesEl) totalCoursesEl.textContent = courses.length;
-    if (totalRegsEl) totalRegsEl.textContent = registrations.length;
-
-    // Show recent activity (last 5 registrations)
-    if (activityEl) {
-        activityEl.innerHTML = '';
-        const recent = registrations.slice(-5).reverse();
-        if (recent.length === 0) {
-            const li = document.createElement('li');
-            li.textContent = 'No activity yet.';
-            activityEl.appendChild(li);
-        } else {
-            recent.forEach(reg => {
+        // Show recent 5 registrations
+        if (recentActivityEl) {
+            recentActivityEl.innerHTML = '';
+            if (registrations.length === 0) {
                 const li = document.createElement('li');
-                li.textContent = `${reg.name} registered for ${reg.courseTitle} on ${reg.date}`;
-                activityEl.appendChild(li);
-            });
+                li.textContent = 'No activity yet.';
+                recentActivityEl.appendChild(li);
+            } else {
+                const recent = registrations.slice(-5).reverse();
+                recent.forEach(reg => {
+                    const li = document.createElement('li');
+                    li.textContent = `${reg.name} registered for ${reg.courseTitle} on ${new Date(reg.date).toLocaleDateString()}`;
+                    recentActivityEl.appendChild(li);
+                });
+            }
         }
     }
-});
 
-/* Simulate a new registration (for demo purposes) */
-function simulateRegistration() {
-    const newReg = {
-        id: Date.now(),
-        name: 'John Doe',
-        courseTitle: courses[Math.floor(Math.random() * courses.length)].title,
-        date: new Date().toLocaleString()
+    // Call once on load
+    updateStats();
+
+    // Expose helper for other admin pages (e.g., registrations.html)
+    window.BlueEyesAdmin = {
+        getCourses: () => courses,
+        getRegistrations: () => JSON.parse(localStorage.getItem(storageKey)),
+        addRegistration: (registration) => {
+            const regs = JSON.parse(localStorage.getItem(storageKey));
+            regs.push(registration);
+            localStorage.setItem(storageKey, JSON.stringify(regs));
+            updateStats();
+        }
     };
-    registrations.push(newReg);
-    setData('registrations', registrations);
-    // Refresh dashboard
-    document.dispatchEvent(new Event('DOMContentLoaded'));
-}
-
-// Expose for dev console
-window.simulateRegistration = simulateRegistration;
+});
