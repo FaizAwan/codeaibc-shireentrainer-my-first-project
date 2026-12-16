@@ -1,42 +1,63 @@
 /* Admin Dashboard Script
- * Loads course and registration counts from localStorage,
- * displays recent activity, and provides a simple logout.
- */
+   - Loads total courses (static count)
+   - Loads total registrations from localStorage
+   - Shows recent activity (last 5 registrations)
+   - Handles simple logout (clears admin session flag)
+*/
+
 document.addEventListener('DOMContentLoaded', function () {
     const totalCoursesEl = document.getElementById('total-courses');
-    const totalRegsEl = document.getElementById('total-registrations');
+    const totalRegistrationsEl = document.getElementById('total-registrations');
     const recentActivityEl = document.getElementById('recent-activity');
-    const logoutBtn = document.createElement('button');
-    logoutBtn.textContent = 'Logout';
-    logoutBtn.className = 'btn-primary';
-    logoutBtn.style.marginTop = '1rem';
-    logoutBtn.addEventListener('click', function () {
-        if (confirm('Are you sure you want to log out?')) {
-            localStorage.removeItem('adminAuth');
-            window.location.href = '../login.html';
+
+    // ==== Helper Functions ====
+    const getRegistrations = () => {
+        const data = localStorage.getItem('registrations');
+        return data ? JSON.parse(data) : [];
+    };
+
+    const updateDashboard = () => {
+        // Courses count is static (7 defined in index.html)
+        if (totalCoursesEl) totalCoursesEl.textContent = '7';
+
+        // Registrations count
+        const registrations = getRegistrations();
+        if (totalRegistrationsEl) totalRegistrationsEl.textContent = registrations.length;
+
+        // Recent activity – show last 5 registrations
+        if (recentActivityEl) {
+            recentActivityEl.innerHTML = '';
+            if (registrations.length === 0) {
+                const li = document.createElement('li');
+                li.textContent = 'No activity yet.';
+                recentActivityEl.appendChild(li);
+                return;
+            }
+            const recent = registrations.slice(-5).reverse();
+            recent.forEach(reg => {
+                const li = document.createElement('li');
+                li.textContent = `${reg.name} registered for "${reg.course}" on ${new Date(reg.timestamp).toLocaleDateString()}`;
+                recentActivityEl.appendChild(li);
+            });
         }
-    });
-    document.querySelector('main.container').appendChild(logoutBtn);
+    };
 
-    // Load data from localStorage (mock data)
-    const courses = JSON.parse(localStorage.getItem('courses')) || [];
-    const registrations = JSON.parse(localStorage.getItem('registrations')) || [];
+    const handleLogout = () => {
+        // Simple logout – clear a flag and redirect to home page
+        localStorage.removeItem('adminLoggedIn');
+        window.location.href = '../index.html';
+    };
 
-    // Update counts
-    totalCoursesEl.textContent = courses.length || 7; // default 7 courses
-    totalRegsEl.textContent = registrations.length;
-
-    // Render recent activity
-    recentActivityEl.innerHTML = '';
-    if (registrations.length === 0) {
-        const li = document.createElement('li');
-        li.textContent = 'No activity yet.';
-        recentActivityEl.appendChild(li);
-    } else {
-        registrations.slice(-5).reverse().forEach(function (reg, index) {
-            const li = document.createElement('li');
-            li.textContent = `${reg.timestamp} – ${reg.name} registered for ${reg.course}`;
-            recentActivityEl.appendChild(li);
+    // ==== Event Listeners ====
+    // If a logout button exists, attach handler
+    const logoutBtn = document.querySelector('#admin-logout');
+    if (logoutBtn) {
+        logoutBtn.addEventListener('click', function (e) {
+            e.preventDefault();
+            handleLogout();
         });
     }
+
+    // Initialize dashboard
+    updateDashboard();
 });
